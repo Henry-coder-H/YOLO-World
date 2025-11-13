@@ -115,7 +115,17 @@ venv.bak/
 *.log.json
 docs/modelzoo_statistics.md
 mmdet/.mim
-work_dirs
+# 忽略 work_dirs 中 lvis_result 和 lvis_results 目录下的图片文件
+work_dirs/**/work_dirs/lvis_result/*.jpg
+work_dirs/**/work_dirs/lvis_result/*.jpeg
+work_dirs/**/work_dirs/lvis_result/*.png
+work_dirs/**/work_dirs/lvis_result/*.gif
+work_dirs/**/work_dirs/lvis_result/*.bmp
+work_dirs/**/work_dirs/lvis_results/*.jpg
+work_dirs/**/work_dirs/lvis_results/*.jpeg
+work_dirs/**/work_dirs/lvis_results/*.png
+work_dirs/**/work_dirs/lvis_results/*.gif
+work_dirs/**/work_dirs/lvis_results/*.bmp
 
 # Pytorch
 *.pth
