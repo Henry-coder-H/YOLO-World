@@ -360,9 +360,21 @@ class YOLOWorldHead(YOLOv8Head):
         head on the features of the upstream network."""
 
         outs = self(img_feats, txt_feats, txt_masks)
-        # Fast version
-        loss_inputs = outs + (batch_data_samples['bboxes_labels'],
-                              batch_data_samples['img_metas'])
+        # Extract batch_gt_instances and batch_img_metas from batch_data_samples
+        if isinstance(batch_data_samples, dict):
+            # Fast version: batch_data_samples is already a dict
+            batch_gt_instances = batch_data_samples['bboxes_labels']
+            batch_img_metas = batch_data_samples['img_metas']
+            batch_gt_instances_ignore = None
+        else:
+            # Standard version: unpack from SampleList
+            outputs = unpack_gt_instances(batch_data_samples)
+            (batch_gt_instances, batch_gt_instances_ignore,
+             batch_img_metas) = outputs
+        # loss_by_feat requires: cls_scores, bbox_preds, bbox_dist_preds, 
+        # batch_text_masks, batch_gt_instances, batch_img_metas, batch_gt_instances_ignore
+        loss_inputs = outs + (txt_masks, batch_gt_instances, batch_img_metas,
+                              batch_gt_instances_ignore)
         losses = self.loss_by_feat(*loss_inputs)
 
         return losses

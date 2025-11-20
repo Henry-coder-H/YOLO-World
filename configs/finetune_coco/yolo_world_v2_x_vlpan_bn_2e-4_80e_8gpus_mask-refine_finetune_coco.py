@@ -17,7 +17,7 @@ neck_num_heads = [4, 8, _base_.last_stage_out_channels // 2 // 32]
 base_lr = 2e-4
 weight_decay = 0.05
 train_batch_size_per_gpu = 16
-load_from = 'pretrained_models/yolo_world_x_clip_t2i_bn_2e-3adamw_32xb16-100e_obj365v1_goldg_cc250k_train_lviseval-8698fbfa.pth'
+load_from = '/data_center/data2/backup/huangsiyu/YOLO-World/checkpoints/YOLO-World-X.pth'
 text_model_name = '../pretrained_models/clip-vit-base-patch32-projection'
 text_model_name = 'openai/clip-vit-base-patch32'
 persistent_workers = False
@@ -100,8 +100,8 @@ coco_train_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5CocoDataset',
-        data_root='data/coco',
-        ann_file='annotations/instances_train2017.json',
+        data_root='/data_center/data2/dataset/coco',
+        ann_file='/data_center/data2/dataset/coco/annotations/instances_train2017.json',
         data_prefix=dict(img='train2017/'),
         filter_cfg=dict(filter_empty_gt=False, min_size=32)),
     class_text_path='data/texts/coco_class_texts.json',
@@ -127,8 +127,8 @@ coco_val_dataset = dict(
     type='MultiModalDataset',
     dataset=dict(
         type='YOLOv5CocoDataset',
-        data_root='data/coco',
-        ann_file='annotations/instances_val2017.json',
+        data_root='/data_center/data2/dataset/coco',
+        ann_file='/data_center/data2/dataset/coco/annotations/instances_val2017.json',
         data_prefix=dict(img='val2017/'),
         filter_cfg=dict(filter_empty_gt=False, min_size=32)),
     class_text_path='data/texts/coco_class_texts.json',
@@ -142,9 +142,12 @@ default_hooks = dict(
         lr_factor=0.01,
         max_epochs=max_epochs),
     checkpoint=dict(
+        type='CheckpointHook',
+        interval=save_epoch_intervals,
         max_keep_ckpts=-1,
         save_best=None,
-        interval=save_epoch_intervals))
+        by_epoch=True)
+)
 custom_hooks = [
     dict(
         type='EMAHook',
@@ -179,5 +182,5 @@ val_evaluator = dict(
     _delete_=True,
     type='mmdet.CocoMetric',
     proposal_nums=(100, 1, 10),
-    ann_file='data/coco/annotations/instances_val2017.json',
+    ann_file='/data_center/data2/dataset/coco/annotations/instances_val2017.json',
     metric='bbox')

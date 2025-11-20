@@ -3,6 +3,7 @@ import argparse
 import logging
 import os
 import os.path as osp
+from pathlib import Path
 
 from mmengine.config import Config, DictAction
 from mmengine.logging import print_log
@@ -94,8 +95,50 @@ def main():
 
     # resume is determined in this priority: resume from > auto_resume
     if args.resume == 'auto':
-        cfg.resume = True
-        cfg.load_from = None
+        # Auto-resume: check for latest checkpoint in work_dir
+        work_dir_path = Path(cfg.work_dir)
+        
+        # Check for latest.pth first
+        latest_pth = work_dir_path / 'latest.pth'
+        if latest_pth.exists():
+            print_log(f'Found latest checkpoint: {latest_pth}', logger='current')
+            cfg.resume = True
+            cfg.load_from = str(latest_pth)
+        else:
+            # Check for epoch_*.pth files
+            epoch_files = sorted(work_dir_path.glob('epoch_*.pth'), 
+                                key=lambda x: int(x.stem.split('_')[1]) if x.stem.split('_')[1].isdigit() else 0,
+                                reverse=True)
+            if epoch_files:
+                print_log(f'Found checkpoint: {epoch_files[0]}', logger='current')
+                cfg.resume = True
+                cfg.load_from = str(epoch_files[0])
+            else:
+                # Check in subdirectories (timestamp-based work_dirs)
+                found_checkpoint = None
+                for subdir in sorted(work_dir_path.glob('*'), 
+                                   key=lambda x: x.stat().st_mtime if x.is_dir() else 0, 
+                                   reverse=True):
+                    if subdir.is_dir():
+                        sub_latest = subdir / 'latest.pth'
+                        if sub_latest.exists():
+                            found_checkpoint = sub_latest
+                            break
+                        sub_epochs = sorted(subdir.glob('epoch_*.pth'),
+                                          key=lambda x: int(x.stem.split('_')[1]) if x.stem.split('_')[1].isdigit() else 0,
+                                          reverse=True)
+                        if sub_epochs:
+                            found_checkpoint = sub_epochs[0]
+                            break
+                
+                if found_checkpoint:
+                    print_log(f'Found checkpoint in subdirectory: {found_checkpoint}', logger='current')
+                    cfg.resume = True
+                    cfg.load_from = str(found_checkpoint)
+                else:
+                    print_log('No checkpoint found. Training will start from scratch.', logger='current')
+                    cfg.resume = False
+                    cfg.load_from = cfg.get('load_from', None)
     elif args.resume is not None:
         cfg.resume = True
         cfg.load_from = args.resume

@@ -127,10 +127,54 @@ work_dirs/**/work_dirs/lvis_results/*.png
 work_dirs/**/work_dirs/lvis_results/*.gif
 work_dirs/**/work_dirs/lvis_results/*.bmp
 
-# Pytorch
+# Pytorch model weights and checkpoints
 *.pth
+*.pth.tar
+*.ckpt
+*.pt
 *.py~
 *.sh~
+
+# work_dirs - 排除所有大文件，但保留配置文件
+# 排除权重文件（checkpoints）
+work_dirs/**/*.pth
+work_dirs/**/*.pth.tar
+work_dirs/**/*.ckpt
+work_dirs/**/*.pt
+work_dirs/**/last_checkpoint
+work_dirs/**/latest.pth
+work_dirs/**/best.pth
+work_dirs/**/epoch_*.pth
+
+# 排除图片文件（可视化结果、训练曲线等）
+work_dirs/**/*.png
+work_dirs/**/*.jpg
+work_dirs/**/*.jpeg
+work_dirs/**/*.gif
+work_dirs/**/*.bmp
+work_dirs/**/*.tiff
+work_dirs/**/*.webp
+
+# 排除日志文件
+work_dirs/**/*.log
+work_dirs/**/*.log.json
+
+# 排除JSON结果文件（通常很大，如评估结果）
+work_dirs/**/*.json
+# 但保留配置文件
+!work_dirs/**/vis_data/config.py
+!work_dirs/**/*.py
+
+# 排除vis_data中的大文件（但保留config.py）
+work_dirs/**/vis_data/*.json
+!work_dirs/**/vis_data/config.py
+
+# 排除work_dirs下的子目录中的结果图片
+work_dirs/**/work_dirs/**/*.jpg
+work_dirs/**/work_dirs/**/*.jpeg
+work_dirs/**/work_dirs/**/*.png
+work_dirs/**/work_dirs/**/*.gif
+work_dirs/**/work_dirs/**/*.bmp
 
 # venus
 venus_run.sh

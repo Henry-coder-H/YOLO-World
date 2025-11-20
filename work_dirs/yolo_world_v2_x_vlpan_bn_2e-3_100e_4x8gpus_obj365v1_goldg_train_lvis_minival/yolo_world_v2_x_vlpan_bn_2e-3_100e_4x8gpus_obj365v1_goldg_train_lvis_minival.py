@@ -337,7 +337,7 @@ last_transform = [
         type='mmdet.PackDetInputs'),
 ]
 launcher = 'pytorch'
-load_from = 'checkpoints/YOLO-World-X.pth'
+load_from = '/data_center/data2/backup/huangsiyu/YOLO-World/work_dirs/yolo_world_v2_x_vlpan_bn_2e-4_80e_8gpus_mask-refine_finetune_coco/epoch_80.pth'
 log_level = 'INFO'
 log_processor = dict(by_epoch=True, type='LogProcessor', window_size=50)
 loss_bbox_weight = 7.5
